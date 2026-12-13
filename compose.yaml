@@ -1,0 +1,10 @@
+services:
+  nq:
+    image: ghcr.io/anfedoro/tsi_big_data_coursework:latest
+    build: .
+    ports: ["127.0.0.1:8061:8061"]
+    volumes: ["nq-state:/state"]
+    init: true
+    stop_grace_period: 20s
+volumes:
+  nq-state:

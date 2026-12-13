@@ -1,0 +1,14 @@
+/.venv/
+/var/
+__pycache__/
+*.pyc
+.DS_Store
+.env*
+*.sqlite*
+*.npz
+data/*
+!data/source_manifest.json
+/artifacts/project_7/
+/artifacts/project_6/*
+!/artifacts/project_6/accuracy.csv
+!/artifacts/project_6/latency_summary.csv

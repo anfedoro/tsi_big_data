@@ -1,0 +1,13 @@
+{
+  "candidate": "Continuous v1",
+  "model_kind": "continuous",
+  "checkpoint": "nq_forecast/model_v1.pt",
+  "selection_metric": "development validation log_loss",
+  "classes": [
+    "above",
+    "below",
+    "inside"
+  ],
+  "limitation": "No untouched later-period test; split used repeatedly for development.",
+  "checkpoint_sha256": "dc60825bd125f4ae542adfc29af0abeb8738ce15ec35c7d83f2eea1a7afdba97"
+}

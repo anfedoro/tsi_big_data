@@ -1,0 +1,21 @@
+[project]
+name = "tsi-big-data-coursework"
+version = "1.0.0"
+description = "NQ half-hour forecast and outcome monitor"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "dash==4.5.2", "fastapi==0.165.2", "httpx==0.28.1", "numpy==2.5.3",
+  "pandas==3.0.6", "plotly==7.2.0", "scikit-learn==1.9.1", "torch==2.14.0",
+  "uvicorn==0.56.0", "tzdata", "waitress>=3.0.2"
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

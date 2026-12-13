@@ -1,0 +1,96 @@
+{
+  "run_started_utc": "2026-11-30T10:34:35.997415+00:00",
+  "run_finished_utc": "2026-11-30T10:36:02.565533+00:00",
+  "device": "mps",
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "torch": "2.14.0",
+    "scikit-learn": "1.9.1"
+  },
+  "python": "3.13.15",
+  "source_sha256": "1577e60a7feab411e49da7a56c7052a64738cd1757cfd60aa11fd783ff43b60b",
+  "source_summary": {
+    "source_rows": 1048575,
+    "daytime_rows": 292878,
+    "first_source_close_ny": "2022-12-26T18:01:00-05:00",
+    "last_source_close_ny": "2025-12-11T20:52:00-05:00",
+    "missing_values": 0,
+    "duplicate_times": 0,
+    "invalid_ohlc": 0
+  },
+  "pairs": 8983,
+  "complete_blocks": 9752,
+  "train_pairs": 7200,
+  "validation_pairs": 1783,
+  "training_dates": 611,
+  "validation_dates": 153,
+  "seed": 42,
+  "max_epochs": 10,
+  "patience": 3,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "search_method": "one factor at a time",
+  "configurations": {
+    "Reference": {
+      "depth": 4,
+      "heads": 4,
+      "pre_ln": false,
+      "dropout": 0.1,
+      "causal": false
+    },
+    "Causal": {
+      "depth": 4,
+      "heads": 4,
+      "pre_ln": false,
+      "dropout": 0.1,
+      "causal": true
+    },
+    "6 layers": {
+      "depth": 6,
+      "heads": 4,
+      "pre_ln": false,
+      "dropout": 0.1,
+      "causal": false
+    },
+    "2 heads": {
+      "depth": 4,
+      "heads": 2,
+      "pre_ln": false,
+      "dropout": 0.1,
+      "causal": false
+    },
+    "Pre-LN": {
+      "depth": 4,
+      "heads": 4,
+      "pre_ln": true,
+      "dropout": 0.1,
+      "causal": false
+    },
+    "Dropout 0.2": {
+      "depth": 4,
+      "heads": 4,
+      "pre_ln": false,
+      "dropout": 0.2,
+      "causal": false
+    }
+  },
+  "cutoffs": [
+    16.0,
+    9.0,
+    9.0
+  ],
+  "best_token": "Reference",
+  "application_candidate": "Continuous v1",
+  "training_seconds": {
+    "Reference": 13.231886416906491,
+    "Causal": 13.198230874957517,
+    "6 layers": 18.30164674995467,
+    "2 heads": 13.294789250008762,
+    "Pre-LN": 12.318653916940093,
+    "Dropout 0.2": 12.73811566689983
+  },
+  "reload_max_absolute_difference": 1.1920928955078125e-07,
+  "original_checkpoint_sha256": "dc60825bd125f4ae542adfc29af0abeb8738ce15ec35c7d83f2eea1a7afdba97",
+  "token_checkpoint_sha256": "9e9a5324742ad8c68fddd1898d4f21da5f860e7a2cc0b3c5f8f9ab1cf9d9c152"
+}

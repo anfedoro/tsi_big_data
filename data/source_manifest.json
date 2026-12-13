@@ -1,0 +1,24 @@
+{
+  "dataset": {
+    "provider": "Kaggle",
+    "owner": "tgtanalytics",
+    "slug": "nq-futures-1min-bar-2022-2025",
+    "title": "NQ Futures - 1min Bar 2022 2025"
+  },
+  "source": {
+    "landing_page": "https://www.kaggle.com/datasets/tgtanalytics/nq-futures-1min-bar-2022-2025",
+    "https_download_url": "https://www.kaggle.com/api/v1/datasets/download/tgtanalytics/nq-futures-1min-bar-2022-2025/Dataset_NQ_1min_2022_2025.csv"
+  },
+  "file": {
+    "name": "Dataset_NQ_1min_2022_2025.csv",
+    "format": "CSV",
+    "expected_size_bytes": 72522264,
+    "sha256": "1577e60a7feab411e49da7a56c7052a64738cd1757cfd60aa11fd783ff43b60b"
+  },
+  "snapshot": {
+    "kaggle_version_number": null,
+    "original_download_date": null,
+    "verified_against_https_source_on": "2026-10-20",
+    "verification_note": "The public HTTPS download matched the local CSV by file size and SHA-256."
+  }
+}
