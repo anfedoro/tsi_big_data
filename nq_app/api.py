@@ -2,15 +2,14 @@
 
 import argparse
 from contextlib import asynccontextmanager
-import os
 from time import perf_counter
 from typing import Annotated, Literal
 
+import torch
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat
-import torch
 
 from nq_app.runtime import ModelRuntime, registry
 

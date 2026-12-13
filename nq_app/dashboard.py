@@ -1,21 +1,20 @@
 """Dash historical replay interface: uv run python -m nq_app.dashboard."""
 
 import argparse
-from collections import OrderedDict
-import json
 import os
 import secrets
+from collections import OrderedDict
 from threading import RLock
 
-from dash import Dash, Input, Output, State, ctx, dcc, html
-from flask import session
 import httpx
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from dash import Dash, Input, Output, ctx, dcc, html
+from flask import session
 
-from nq_app.data import ReplayStore
 from nq_app import monitor
+from nq_app.data import ReplayStore
 from nq_app.runtime import registry
 from nq_forecast import CLASSES
 
@@ -201,6 +200,10 @@ def create_app(api_url="http://127.0.0.1:8060"):
         [
             html.Div("NQ / MARKET RESEARCH", className="eyebrow"),
             html.H1("Where does the next half-hour close?"),
+            html.P(
+                "Compare the next close with the current high and low. All times are in New York.",
+                className="muted",
+            ),
             html.Div(
                 [
                     html.Div(
@@ -377,7 +380,7 @@ def create_app(api_url="http://127.0.0.1:8060"):
                     controller.forecast()
                 elif ctx.triggered_id == "reveal":
                     controller.reveal()
-            except (httpx.HTTPError, ValueError) as exc:
+            except (httpx.HTTPError, ValueError):
                 controller.active = None
                 controller.revealed = False
                 message = "Forecast unavailable. Check that the local API is running, then try Forecast again."

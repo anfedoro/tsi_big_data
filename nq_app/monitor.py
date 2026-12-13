@@ -1,15 +1,14 @@
 """One shared poller for the local recent-data dashboard."""
 
-from datetime import datetime
 import json
 import logging
 import os
-from threading import Event, Lock, Thread
+from threading import Event, Thread
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from dash import dcc, html, Input, Output, ctx
+from dash import Input, Output, ctx, dcc, html
 
 from nq_app.recent import NY, refresh, snapshot
 
@@ -45,7 +44,6 @@ def panel():
 def attach(app, api_url):
     """Avoid making a separate provider request per browser or on every repaint."""
     wake = Event()
-    gate = Lock()
     status = [
         "Offline mode. Showing stored data only."
         if os.getenv("NQ_OFFLINE")

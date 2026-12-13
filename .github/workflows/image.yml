@@ -29,6 +29,17 @@ jobs:
         run: docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$IMAGE:$GITHUB_SHA" .
       - name: Validate data and storage without an external feed
         run: docker run --rm --network none --entrypoint python "$IMAGE:$GITHUB_SHA" -m unittest discover -s tests -v
+      - name: Start the packaged service without network access
+        run: |
+          docker run -d --name smoke --network none --cpus=2 "$IMAGE:$GITHUB_SHA" serve --offline
+          trap 'docker logs smoke; docker rm -f smoke' EXIT
+          for i in {1..30}; do
+            if docker exec smoke python -c "from urllib.request import urlopen; assert b'Synthetic demonstration' in urlopen('http://127.0.0.1:8061/_dash-layout', timeout=3).read()" 2>/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
       - name: Check both models and replay offline
         if: inputs.model_check
         run: docker run --rm --network none --cpus=2 --entrypoint python "$IMAGE:$GITHUB_SHA" -m nq_app.check_ui
@@ -41,3 +52,9 @@ jobs:
           docker push "$IMAGE:$GITHUB_SHA"
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:latest"
+      - name: Record the package visibility
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api /users/anfedoro/packages/container/tsi_big_data_coursework --jq '{visibility,html_url}'

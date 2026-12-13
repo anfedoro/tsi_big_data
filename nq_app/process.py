@@ -1,12 +1,13 @@
 """Own and stop temporary local services used by reproducible notebooks."""
 
-from contextlib import contextmanager
 import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 
 import httpx
+
 from nq_app import ROOT
 
 

@@ -1,7 +1,8 @@
 """Exercise the replay state through the real API without inventing user feedback."""
 
 import json
-from nq_app import ROOT, STATE
+
+from nq_app import STATE
 from nq_app.dashboard import ReplayController, candle_figure
 from nq_app.data import ReplayStore
 from nq_app.process import running_api

@@ -1,21 +1,21 @@
 """Measure API correctness and latency; preserve raw evidence for Project 6."""
 
-from copy import deepcopy
 import importlib.metadata
 import json
 import platform
+from copy import deepcopy
 from time import perf_counter
 
 import httpx
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss
 import torch
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss
 
 from nq_app import ROOT, STATE
 from nq_app.data import ReplayStore
 from nq_app.process import running_api
-from nq_app.runtime import ModelRuntime, registry
+from nq_app.runtime import ModelRuntime
 from nq_forecast import CLASSES
 
 OUT = STATE / "evaluation"

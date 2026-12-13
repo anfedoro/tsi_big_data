@@ -2,9 +2,9 @@
 
 import numpy as np
 import torch
-from nq_forecast import CLASSES
-
 from torch import nn
+
+from nq_forecast import CLASSES
 
 
 class TokenEncoder(nn.Module):

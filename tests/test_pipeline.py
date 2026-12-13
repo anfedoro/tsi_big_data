@@ -3,11 +3,12 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pandas as pd
+
 from nq_app.data import NY, make_pairs, synthetic
-from nq_app.recent import parse, database, ingest, block, issue, snapshot
+from nq_app.recent import ingest, issue, parse, snapshot
 from nq_app.runtime import registry, validate_bars
 from nq_forecast import COLUMNS
 

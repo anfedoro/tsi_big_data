@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 import numpy as np
 import pandas as pd
+
 from nq_app import ROOT, STATE
 from nq_forecast import COLUMNS
 

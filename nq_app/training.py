@@ -10,13 +10,13 @@ import torch
 from torch.nn.functional import cross_entropy
 
 from nq_app import ROOT, STATE
-from nq_app.data import digest, read_pairs, MANIFEST
+from nq_app.data import MANIFEST, digest, read_pairs
 from nq_forecast import CLASSES, candle_features
 from nq_forecast.token_model import (
     TokenEncoder,
     fit_cutoffs,
-    tokenize,
     load_token_model,
+    tokenize,
 )
 
 

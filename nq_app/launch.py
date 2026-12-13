@@ -1,9 +1,9 @@
 """Start the local API and dashboard together; stop both on exit."""
 
 import argparse
+import signal
 import subprocess
 import sys
-import signal
 
 from nq_app import ROOT
 from nq_app.process import running_api

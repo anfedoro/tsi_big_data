@@ -1,8 +1,8 @@
 """Shared, validated CPU inference for the API and its direct-call checks."""
 
 import hashlib
-import os
 import json
+import os
 from time import perf_counter
 
 import numpy as np

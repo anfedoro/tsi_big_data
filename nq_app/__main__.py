@@ -24,7 +24,7 @@ def main():
     serving.add_argument("--trained", action="store_true")
     commands.add_parser("refresh")
     args = parser.parse_args()
-    from nq_app.data import prepare, REPLAY
+    from nq_app.data import REPLAY, prepare
 
     if args.action == "prepare":
         prepare(args.csv)
@@ -33,8 +33,8 @@ def main():
 
         train(args.epochs, args.smoke)
     elif args.action == "refresh":
-        from nq_app.recent import refresh
         from nq_app.process import running_api
+        from nq_app.recent import refresh
 
         with running_api() as url:
             print(refresh(url))
