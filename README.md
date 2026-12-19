@@ -2,17 +2,29 @@
 
 Choose a completed 30-minute block of E-mini Nasdaq-100 futures. The application estimates whether the **next closing price** will be above the current high, below the current low or inside the range. Touching a boundary counts as inside. The dashboard compares two saved PyTorch models with observed outcomes. This coursework examines the reliability of that process. The model rarely predicts a breakout.
 
-## Start with Docker Compose
+## Quick start with Docker
 
-Use Docker with Linux containers and Docker Compose. Run this command from the repository directory.
+Run this command from any directory with Docker running in Linux container mode. No source checkout, GitHub login or local Python installation is needed.
 
 ```sh
+docker run --rm --init -p 127.0.0.1:8061:8061 -v tsi-nq-state:/state ghcr.io/anfedoro/tsi_big_data_coursework:1.0.0
+```
+
+Open [http://127.0.0.1:8061](http://127.0.0.1:8061). Allow a few minutes on the first run. Docker selects the AMD64 or ARM64 image. The application prepares the historical data and starts checking for recent prices. Both trained models are included.
+
+Press Ctrl+C to stop the application. Docker removes the container. The named volume `tsi-nq-state` keeps the data and recent forecast history. Run the same command to start again.
+
+## Alternative with Docker Compose
+
+To inspect the source and run the same image from the repository, use these commands.
+
+```sh
+git clone https://github.com/anfedoro/tsi_big_data.git
+cd tsi_big_data
 docker compose up
 ```
 
-Open [http://127.0.0.1:8061](http://127.0.0.1:8061). Allow a few minutes for the first download. Use Ctrl+C to stop the service, or use `docker compose up -d` and `docker compose down` for a background run.
-
-Only [compose.yaml](https://raw.githubusercontent.com/anfedoro/tsi_big_data/main/compose.yaml) is needed. You can save it in an empty directory and run the same command there. Compose pulls `ghcr.io/anfedoro/tsi_big_data_coursework:1.0.0` for Linux AMD64 or ARM64. The image includes Python and both models. The dashboard listens on the local computer. A named volume keeps observations and predictions between runs. Reuse the same directory to keep the same Compose project.
+The dashboard uses the same address. Stop the first container before switching methods. Compose uses its own data volume. For Compose alone, save [compose.yaml](https://raw.githubusercontent.com/anfedoro/tsi_big_data/main/compose.yaml) in an empty directory and run `docker compose up` there.
 
 If the registry is unavailable, the [release archives](https://github.com/anfedoro/tsi_big_data/releases/latest) include an [offline installation option](docs/release.md) with a separate Compose file for locally loaded images.
 

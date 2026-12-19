@@ -1,4 +1,16 @@
-## Start with Docker Compose
+## Quick start with Docker
+
+Run this command from any directory with Docker running in Linux container mode. No source checkout, GitHub login or local Python installation is needed.
+
+```sh
+docker run --rm --init -p 127.0.0.1:8061:8061 -v tsi-nq-state:/state ghcr.io/anfedoro/tsi_big_data_coursework:1.0.0
+```
+
+Open [http://127.0.0.1:8061](http://127.0.0.1:8061). Allow a few minutes on the first run. Docker selects the AMD64 or ARM64 image. The application prepares the historical data and starts checking for recent prices. Both trained models are included.
+
+Press Ctrl+C to stop the application. Docker removes the container. The named volume `tsi-nq-state` keeps the data and recent forecast history. Run the same command to start again.
+
+## Alternative with Docker Compose
 
 Save [compose.yaml from the main branch](https://raw.githubusercontent.com/anfedoro/tsi_big_data/main/compose.yaml) in an empty directory. From that directory, run `docker compose up`. Docker selects AMD64 or ARM64. Open [http://127.0.0.1:8061](http://127.0.0.1:8061) when startup finishes. The main branch tracks the current stable release.
 

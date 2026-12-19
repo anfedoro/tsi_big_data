@@ -1,0 +1,26 @@
+name: Verify public Docker quick start
+on: workflow_dispatch
+permissions: {}
+jobs:
+  quick-start:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - name: Run the README command without a checkout or registry login
+        run: |
+          docker run --rm --init -p 127.0.0.1:8061:8061 -v tsi-nq-state:/state ghcr.io/anfedoro/tsi_big_data_coursework:1.0.0 &
+          app=$!
+          trap 'kill -INT "$app" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            kill -0 "$app"
+            if curl -fs http://127.0.0.1:8061/_dash-layout | jq -e '.type'; then
+              curl -fsS http://127.0.0.1:8061/ -o /dev/null
+              echo "Dashboard available on port 8061"
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
