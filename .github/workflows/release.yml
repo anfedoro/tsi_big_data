@@ -30,7 +30,9 @@ jobs:
           persist-credentials: false
       - name: Build a native Linux image
         run: |
-          image=$(docker compose config --images)
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          image="tsi-big-data:$version"
+          echo "NQ_IMAGE=$image" >> "$GITHUB_ENV"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
           docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" .
@@ -80,10 +82,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
-          test "$(docker compose config --images)" = "tsi-big-data:$version"
+          test "$(docker compose config --images)" = "ghcr.io/anfedoro/tsi_big_data_coursework:$version"
+          # The offline copy must match the local tag restored by docker load.
+          sed "s|ghcr.io/anfedoro/tsi_big_data_coursework:|tsi-big-data:|" compose.yaml > dist/compose.yaml
           cd dist
           cat tsi-big-data-linux-{amd64,arm64}.tar.gz.sha256 > SHA256SUMS
           sha256sum --check SHA256SUMS
           gh release create "v$version" --draft --target "$GITHUB_SHA" \
             --title "NQ forecast monitor v$version" --notes-file ../docs/release.md \
-            tsi-big-data-linux-{amd64,arm64}.tar.gz SHA256SUMS ../compose.yaml
+            tsi-big-data-linux-{amd64,arm64}.tar.gz SHA256SUMS compose.yaml
