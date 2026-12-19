@@ -1,4 +1,8 @@
-## Run the NQ forecast monitor
+## Start with Docker Compose
+
+Save [compose.yaml from the main branch](https://raw.githubusercontent.com/anfedoro/tsi_big_data/main/compose.yaml) in an empty directory. From that directory, run `docker compose up`. Docker selects AMD64 or ARM64. Open [http://127.0.0.1:8061](http://127.0.0.1:8061) when startup finishes. The main branch tracks the current stable release.
+
+## Install from a downloaded archive
 
 Use Docker with Linux containers. The two CPU models and all Python dependencies are included. No GitHub login, source checkout or training is needed.
 
@@ -26,7 +30,7 @@ docker run -d --name tsi-nq --pull=never --init -p 127.0.0.1:8061:8061 -v tsi-nq
 
 Use `docker logs -f tsi-nq` to see startup progress. Stop with `docker stop tsi-nq` and restart with `docker start tsi-nq`. The named volume keeps the downloaded data and recent forecast history.
 
-For Docker Compose, download `compose.yaml` alongside the archive. After loading the image, use `docker compose up -d --no-build --pull never` instead of the run command. Stop with `docker compose down`. Use the same startup method each time to keep the same volume.
+For this method use the offline `compose.yaml` from the same release assets as the archive. After loading the image, use `docker compose up -d --no-build --pull never` instead of the run command. Stop with `docker compose down`. Use the same startup method each time to keep the same volume.
 
 ## What to check
 

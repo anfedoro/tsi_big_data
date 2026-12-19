@@ -2,11 +2,19 @@
 
 Choose a completed 30-minute block of E-mini Nasdaq-100 futures. The application estimates whether the **next closing price** will be above the current high, below the current low or inside the range. Touching a boundary counts as inside. The dashboard compares two saved PyTorch models with observed outcomes. This coursework examines the reliability of that process. The model rarely predicts a breakout.
 
-## Start with Docker
+## Start with Docker Compose
 
-[Download the prebuilt release](https://github.com/anfedoro/tsi_big_data/releases/latest) and choose one Linux image for your computer. Use AMD64 for Intel or AMD and ARM64 for Apple Silicon or Linux ARM64. The release includes both models. You need Docker running in Linux container mode. No Python installation or registry login is required.
+Use Docker with Linux containers and Docker Compose. Run this command from the repository directory.
 
-Follow the [load and start instructions](docs/release.md). Open [the dashboard](http://127.0.0.1:8061) after the first download. The dashboard is local to your computer.
+```sh
+docker compose up
+```
+
+Open [http://127.0.0.1:8061](http://127.0.0.1:8061). Allow a few minutes for the first download. Use Ctrl+C to stop the service, or use `docker compose up -d` and `docker compose down` for a background run.
+
+Only [compose.yaml](https://raw.githubusercontent.com/anfedoro/tsi_big_data/main/compose.yaml) is needed. You can save it in an empty directory and run the same command there. Compose pulls `ghcr.io/anfedoro/tsi_big_data_coursework:1.0.0` for Linux AMD64 or ARM64. The image includes Python and both models. The dashboard listens on the local computer. A named volume keeps observations and predictions between runs. Reuse the same directory to keep the same Compose project.
+
+If the registry is unavailable, the [release archives](https://github.com/anfedoro/tsi_big_data/releases/latest) include an [offline installation option](docs/release.md) with a separate Compose file for locally loaded images.
 
 ## Run from source
 
@@ -25,11 +33,11 @@ For an offline demonstration use `uv run python -m nq_app serve --offline`. With
 
 ## Build and delivery
 
-From a source checkout, run `docker compose up -d --build` and open [the dashboard](http://127.0.0.1:8061). Stop it with `docker compose down`. The named volume keeps the data between runs.
+To build from source instead, run `docker build -t tsi-big-data:local .` and set `NQ_IMAGE=tsi-big-data:local` in a local `.env` file before starting Compose. Remove that setting to return to the release image.
 
-The [Dockerfile](Dockerfile) packages the application, CPU dependencies and saved models. Raw market data and local databases stay outside the image. [Continuous integration](.github/workflows/image.yml) checks updates on main and publishes the development image to GitHub Container Registry. Access to that package is separate from the public release. To use a development build, set NQ_IMAGE to ghcr.io/anfedoro/tsi_big_data_coursework followed by a colon and the full commit hash, then run `docker compose pull` and `docker compose up -d --no-build`.
+The [Dockerfile](Dockerfile) packages the application, CPU dependencies and saved models. Raw market data and local databases stay outside the image. [Continuous integration](.github/workflows/image.yml) checks updates on main and publishes the development image under the full commit hash.
 
-The [release workflow](.github/workflows/release.yml) runs manually on main. It builds and tests both architectures, exports the images, loads them again and checks the dashboard on port 8061. Both jobs must pass before GitHub creates a draft release with the images, checksums and [Compose file](compose.yaml). A maintainer reviews and publishes the draft.
+The [release workflow](.github/workflows/release.yml) builds and tests both architectures, exports the images, reloads them and checks the dashboard. It prepares a draft with the two archives, checksums and a local Compose file. After publication the [registry workflow](.github/workflows/registry.yml) verifies the checksums, publishes both architectures under one version and checks the dashboard on clean AMD64 and ARM64 runners. The repository Compose file pins a numbered version so later development builds do not change the demonstration.
 
 ## Five-minute demonstration
 
