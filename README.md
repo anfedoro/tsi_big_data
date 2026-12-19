@@ -2,13 +2,19 @@
 
 Choose a completed 30-minute block of E-mini Nasdaq-100 futures. The application estimates whether the **next closing price** will be above the current high, below the current low or inside the range. Touching a boundary counts as inside. The dashboard compares two saved PyTorch models with observed outcomes. This coursework examines the reliability of that process. The model rarely predicts a breakout.
 
-## Run locally
+## Start with Docker
 
-Clone the repository with an account that has access. Use [uv](https://docs.astral.sh/uv/) with Python 3.13 or Docker Compose.
+[Download the prebuilt release](https://github.com/anfedoro/tsi_big_data/releases/latest) and choose one Linux image for your computer. Use AMD64 for Intel or AMD and ARM64 for Apple Silicon or Linux ARM64. The release includes both models. You need Docker running in Linux container mode. No Python installation or registry login is required.
+
+Follow the [load and start instructions](docs/release.md). Open [the dashboard](http://127.0.0.1:8061) after the first download. The dashboard is local to your computer.
+
+## Run from source
+
+Use [uv](https://docs.astral.sh/uv/) with Python 3.13.
 
 ```sh
-git clone https://github.com/anfedoro/tsi_big_data_coursework.git
-cd tsi_big_data_coursework
+git clone https://github.com/anfedoro/tsi_big_data.git
+cd tsi_big_data
 uv sync --locked
 uv run python -m nq_app serve
 ```
@@ -17,16 +23,13 @@ Open [the dashboard](http://127.0.0.1:8061). The launcher owns a private FastAPI
 
 For an offline demonstration use `uv run python -m nq_app serve --offline`. Without prepared data, the clearly labelled synthetic mode provides four generated examples. This fallback is also used when the first download fails. Synthetic examples are excluded from the recorded study. To use a manual download, run `uv run python -m nq_app prepare --csv /path/to/Dataset_NQ_1min_2022_2025.csv` and restart. A changed snapshot requires a separate data review.
 
-## Docker
+## Build and delivery
 
-Build from source with `docker compose up --build --pull never` or use the prebuilt Linux amd64 package after authenticating Docker to GHCR with read access.
+From a source checkout, run `docker compose up -d --build` and open [the dashboard](http://127.0.0.1:8061). Stop it with `docker compose down`. The named volume keeps the data between runs.
 
-```sh
-docker compose pull
-docker compose up --no-build
-```
+The [Dockerfile](Dockerfile) packages the application, CPU dependencies and saved models. Raw market data and local databases stay outside the image. [Continuous integration](.github/workflows/image.yml) checks updates on main and publishes the development image to GitHub Container Registry. Access to that package is separate from the public release. To use a development build, set NQ_IMAGE to ghcr.io/anfedoro/tsi_big_data_coursework followed by a colon and the full commit hash, then run `docker compose pull` and `docker compose up -d --no-build`.
 
-The Compose file binds only 127.0.0.1:8061. Use `docker compose down` to stop it. The named volume nq-state survives this command. On Apple Silicon prefer a native local build, or run the amd64 image with emulation. The image includes code and checkpoints. Raw market data, local databases, credentials and draft reports are outside the build context. The main workflow runs offline data tests before publishing commit and latest tags. Package visibility is managed separately from repository visibility.
+The [release workflow](.github/workflows/release.yml) runs manually on main. It builds and tests both architectures, exports the images, loads them again and checks the dashboard on port 8061. Both jobs must pass before GitHub creates a draft release with the images, checksums and [Compose file](compose.yaml). A maintainer reviews and publishes the draft.
 
 ## Five-minute demonstration
 

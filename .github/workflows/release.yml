@@ -1,0 +1,89 @@
+name: Package release images
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nq-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build a native Linux image
+        run: |
+          image=$(docker compose config --images)
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" .
+          test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "$ARCH"
+      - name: Check data handling and both saved models without market access
+        run: |
+          docker run --rm --cpus=2 --network none --entrypoint python "$IMAGE" -m unittest discover -s tests -v
+          docker run --rm --cpus=2 --network none --entrypoint python "$IMAGE" -m nq_app.check_ui
+      - name: Export and reload the release archive
+        run: |
+          file="tsi-big-data-linux-$ARCH.tar.gz"
+          docker save "$IMAGE" | gzip -1 > "$file"
+          docker image rm "$IMAGE"
+          docker load -i "$file"
+          sha256sum "$file" > "$file.sha256"
+        shell: bash
+      - name: Start the reloaded image and check the published dashboard port
+        run: |
+          trap 'docker compose logs; docker compose down' EXIT
+          docker compose up --no-build --pull never --wait --wait-timeout 240
+          curl --fail --silent --show-error http://127.0.0.1:8061/ -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8061/_dash-layout | python3 -c 'import json,sys; assert json.load(sys.stdin)["type"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-${{ matrix.arch }}
+          path: tsi-big-data-linux-*.tar.gz*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: docker-*
+          merge-multiple: true
+          path: dist
+      - name: Check both archives and prepare a draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          test "$(docker compose config --images)" = "tsi-big-data:$version"
+          cd dist
+          cat tsi-big-data-linux-{amd64,arm64}.tar.gz.sha256 > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gh release create "v$version" --draft --target "$GITHUB_SHA" \
+            --title "NQ forecast monitor v$version" --notes-file ../docs/release.md \
+            tsi-big-data-linux-{amd64,arm64}.tar.gz SHA256SUMS ../compose.yaml

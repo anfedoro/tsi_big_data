@@ -1,6 +1,6 @@
 services:
   nq:
-    image: ghcr.io/anfedoro/tsi_big_data_coursework:latest
+    image: ${NQ_IMAGE:-tsi-big-data:1.0.0}
     build: .
     ports: ["127.0.0.1:8061:8061"]
     volumes: ["nq-state:/state"]
